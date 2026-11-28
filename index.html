@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="拾語" />
-  <title>拾語</title>
+  <meta name="apple-mobile-web-app-title" content="海洋" />
+  <title>海洋</title>
   <style>
     @font-face {
       font-family: 'jf-openhuninn';
@@ -16,21 +16,41 @@
     }
 
     :root {
-      --bg: #f7f3eb;
-      --card: #ffffff;
-      --text: #38332e;
-      --sub: rgba(56, 51, 46, 0.5);
-      --border: rgba(56, 51, 46, 0.08);
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      /* 日間：海鹽水彩紙 ＋ 細緻海浪線 */
+      --bg: #eff4f7;
+      --card-base: #fbfcfd;
+      --card-border: rgba(132, 178, 199, 0.32);
+      --paper-opacity: 0.28;
+      --line-primary: rgba(84, 154, 184, 0.34);
+      --line-secondary: rgba(118, 184, 204, 0.22);
+      --line-light: rgba(152, 206, 222, 0.16);
+      --text: #273e49;
+      --sub: rgba(39, 62, 73, 0.48);
+      --modal-bg: #f6f9fb;
+      --input-bg: #ffffff;
+      --border: rgba(112, 162, 184, 0.22);
+      --shadow: 0 16px 36px rgba(64, 114, 138, 0.08), 0 2px 6px rgba(64, 114, 138, 0.04);
+      --btn-bg: #3b6c80;
+      --btn-text: #ffffff;
     }
 
     body.dark {
-      --bg: #1c1c1e;
-      --card: #28282b;
-      --text: #ebe6de;
-      --sub: rgba(235, 230, 222, 0.5);
-      --border: rgba(255, 255, 255, 0.08);
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      /* 夜間：深海夜紙 ＋ 微光海浪線 */
+      --bg: #0d161d;
+      --card-base: #14222d;
+      --card-border: rgba(124, 182, 209, 0.18);
+      --paper-opacity: 0.12;
+      --line-primary: rgba(126, 192, 219, 0.26);
+      --line-secondary: rgba(98, 168, 196, 0.16);
+      --line-light: rgba(82, 148, 176, 0.11);
+      --text: #e2eff5;
+      --sub: rgba(226, 239, 245, 0.48);
+      --modal-bg: #13212c;
+      --input-bg: #0f1b24;
+      --border: rgba(124, 182, 209, 0.16);
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      --btn-bg: #6aaac4;
+      --btn-text: #0d1a22;
     }
 
     * {
@@ -47,7 +67,7 @@
       display: flex;
       flex-direction: column;
       padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
-      transition: background 0.3s ease, color 0.3s ease;
+      transition: background 0.35s ease, color 0.35s ease;
       user-select: none;
     }
 
@@ -61,7 +81,7 @@
     .brand {
       font-size: 17px;
       color: var(--sub);
-      letter-spacing: 0.1em;
+      letter-spacing: 0.14em;
     }
 
     .actions {
@@ -91,19 +111,42 @@
     }
 
     .card {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       max-width: 420px;
-      background: var(--card);
-      border-radius: 24px;
-      padding: 52px 32px;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--card-base);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 58px 34px 68px;
       box-shadow: var(--shadow);
       text-align: center;
       cursor: pointer;
-      transition: opacity 0.2s ease, transform 0.15s ease, background 0.3s ease;
+      transition: opacity 0.22s ease, transform 0.15s ease, background 0.35s ease;
+    }
+
+    /* 水彩紙紋理與海洋線條圖層 */
+    .ocean-art-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
     }
 
     .card:active { transform: scale(0.985); }
-    .card.fading { opacity: 0; }
+    .card.fading .quote-content { opacity: 0; }
+
+    .quote-content {
+      position: relative;
+      z-index: 1;
+      transition: opacity 0.2s ease;
+    }
 
     .quote-text {
       font-size: 23px;
@@ -123,7 +166,9 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(12, 26, 36, 0.35);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -136,7 +181,8 @@
       width: 100%;
       max-width: 500px;
       max-height: 82dvh;
-      background: var(--card);
+      background: var(--modal-bg);
+      border-top: 1px solid var(--card-border);
       border-radius: 24px 24px 0 0;
       padding: 24px 24px calc(24px + env(safe-area-inset-bottom));
       display: flex;
@@ -155,7 +201,7 @@
 
     textarea, input[type="text"] {
       width: 100%;
-      background: var(--bg);
+      background: var(--input-bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -167,8 +213,8 @@
     textarea { min-height: 120px; resize: none; line-height: 1.6; }
 
     .btn-primary {
-      background: var(--text);
-      color: var(--card);
+      background: var(--btn-bg);
+      color: var(--btn-text);
       border: none;
       border-radius: 14px;
       padding: 14px;
@@ -177,7 +223,7 @@
     }
 
     .btn-secondary {
-      background: var(--bg);
+      background: var(--input-bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -194,7 +240,8 @@
     }
 
     .quote-item {
-      background: var(--bg);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
       padding: 14px 16px;
       border-radius: 14px;
       display: flex;
@@ -226,7 +273,7 @@
 </head>
 <body>
   <header>
-    <span class="brand">拾語</span>
+    <span class="brand">海洋</span>
     <div class="actions">
       <button class="icon-btn" id="openAddBtn" aria-label="新增小語">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -242,8 +289,45 @@
 
   <main>
     <div class="card" id="quoteCard">
-      <p class="quote-text" id="quoteText"></p>
-      <div class="quote-author" id="quoteAuthor"></div>
+      <!-- 水彩紙立體纖維與細膩海浪線條 SVG -->
+      <svg class="ocean-art-layer" viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <!-- 冷壓水彩紙凹凸纖維紋理濾鏡 -->
+          <filter id="watercolor-paper" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" seed="8" result="noise" />
+            <feDiffuseLighting in="noise" lighting-color="#ffffff" surfaceScale="1.15" result="paper">
+              <feDistantLight azimuth="45" elevation="62" />
+            </feDiffuseLighting>
+          </filter>
+          <!-- 筆觸微暈散濾鏡（讓線條帶有水彩筆畫在紙上的自然邊緣） -->
+          <filter id="brush-soft" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" result="wobble" />
+            <feDisplacementMap in="SourceGraphic" in2="wobble" scale="1.6" />
+          </filter>
+        </defs>
+
+        <!-- 水彩紙基底紋理 -->
+        <rect width="100%" height="100%" filter="url(#watercolor-paper)" style="opacity: var(--paper-opacity); mix-blend-mode: multiply;" />
+
+        <!-- 一條一條淡淡的海洋波浪線條 -->
+        <g fill="none" stroke-linecap="round" filter="url(#brush-soft)">
+          <!-- 右上角極淡的海風微瀾 -->
+          <path d="M 230 24 Q 285 36, 335 22 T 415 26" stroke="var(--line-light)" stroke-width="1.2" />
+          <path d="M 265 38 Q 315 48, 360 36 T 415 40" stroke="var(--line-light)" stroke-width="0.9" />
+
+          <!-- 下方層次起伏的海洋波紋線 -->
+          <path d="M -15 256 Q 55 242, 125 258 T 265 254 T 415 260" stroke="var(--line-light)" stroke-width="1.1" />
+          <path d="M -15 270 Q 75 284, 155 268 T 305 272 T 415 266" stroke="var(--line-secondary)" stroke-width="1.35" />
+          <path d="M -15 283 Q 45 271, 115 285 T 250 281 T 415 286" stroke="var(--line-primary)" stroke-width="1.5" />
+          <path d="M -15 296 Q 85 308, 175 294 T 325 298 T 415 293" stroke="var(--line-secondary)" stroke-width="1.2" />
+          <path d="M -15 308 Q 60 299, 140 310 T 280 307 T 415 311" stroke="var(--line-light)" stroke-width="1" />
+        </g>
+      </svg>
+
+      <div class="quote-content">
+        <p class="quote-text" id="quoteText"></p>
+        <div class="quote-author" id="quoteAuthor"></div>
+      </div>
     </div>
   </main>
 
@@ -277,11 +361,11 @@
 
   <script>
     const STORAGE_KEY = 'shiyu_quotes_v1';
-    const THEME_KEY = 'shiyu_theme_v1';
+    const THEME_KEY = 'ocean_theme_v1';
     const defaultQuotes = [
-      { id: 1, text: '慢一點沒關係，只要你還在往前走。', author: '拾語' },
-      { id: 2, text: '把時間花在讓自己平靜的事物上。', author: '日常隨筆' },
-      { id: 3, text: '不必成為誰的光，先照亮自己眼前的路就很好。', author: '拾語' }
+      { id: 1, text: '像海一樣，允許浪花起伏，但深處始終平靜。', author: '海洋' },
+      { id: 2, text: '慢一點沒關係，潮汐也有自己的節奏。', author: '日常隨筆' },
+      { id: 3, text: '把時間花在讓自己平靜的事物上。', author: '海洋' }
     ];
 
     let quotes = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultQuotes;
