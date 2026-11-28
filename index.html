@@ -66,16 +66,27 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+      justify-content: center;
+      align-items: center;
+      padding: calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 28px);
       transition: background 0.35s ease, color 0.35s ease;
       user-select: none;
+    }
+
+    /* 將標題功能列與卡片包在同一個置中容器，拉近彼此距離 */
+    .stage {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
 
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 18px 4px;
+      padding: 0 6px;
     }
 
     .brand {
@@ -102,20 +113,11 @@
 
     .icon-btn:active { opacity: 0.5; }
 
-    main {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding-bottom: 40px;
-    }
-
     .card {
       position: relative;
       overflow: hidden;
       width: 100%;
-      max-width: 420px;
-      min-height: 300px;
+      min-height: 310px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -251,17 +253,28 @@
     }
 
     .quote-item-body { flex: 1; cursor: pointer; }
-    .quote-item-text { font-size: 15px; line-height: 1.6; margin: 0; }
+    .quote-item-text { font-size: 15px; line-height: 1.6; margin: 0; white-space: pre-wrap; }
     .quote-item-sub { font-size: 12px; color: var(--sub); margin-top: 6px; }
 
-    .del-btn {
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .item-btn {
       background: none;
       border: none;
       color: var(--sub);
-      font-size: 18px;
-      padding: 0 4px;
+      padding: 4px;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+
+    .item-btn:active { opacity: 0.5; }
 
     .backup-bar {
       display: flex;
@@ -272,50 +285,44 @@
   </style>
 </head>
 <body>
-  <header>
-    <span class="brand">海洋</span>
-    <div class="actions">
-      <button class="icon-btn" id="openAddBtn" aria-label="新增小語">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      </button>
-      <button class="icon-btn" id="openLibBtn" aria-label="語錄庫">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      </button>
-      <button class="icon-btn" id="themeBtn" aria-label="切換深淺模式">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
-    </div>
-  </header>
+  <div class="stage">
+    <header>
+      <span class="brand">海洋</span>
+      <div class="actions">
+        <button class="icon-btn" id="openAddBtn" aria-label="新增小語">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="icon-btn" id="openLibBtn" aria-label="語錄庫">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" aria-label="切換深淺模式">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
 
-  <main>
     <div class="card" id="quoteCard">
       <!-- 水彩紙立體纖維與細膩海浪線條 SVG -->
       <svg class="ocean-art-layer" viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true">
         <defs>
-          <!-- 冷壓水彩紙凹凸纖維紋理濾鏡 -->
           <filter id="watercolor-paper" x="0%" y="0%" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" seed="8" result="noise" />
             <feDiffuseLighting in="noise" lighting-color="#ffffff" surfaceScale="1.15" result="paper">
               <feDistantLight azimuth="45" elevation="62" />
             </feDiffuseLighting>
           </filter>
-          <!-- 筆觸微暈散濾鏡（讓線條帶有水彩筆畫在紙上的自然邊緣） -->
           <filter id="brush-soft" x="-5%" y="-5%" width="110%" height="110%">
             <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" result="wobble" />
             <feDisplacementMap in="SourceGraphic" in2="wobble" scale="1.6" />
           </filter>
         </defs>
 
-        <!-- 水彩紙基底紋理 -->
         <rect width="100%" height="100%" filter="url(#watercolor-paper)" style="opacity: var(--paper-opacity); mix-blend-mode: multiply;" />
 
-        <!-- 一條一條淡淡的海洋波浪線條 -->
         <g fill="none" stroke-linecap="round" filter="url(#brush-soft)">
-          <!-- 右上角極淡的海風微瀾 -->
           <path d="M 230 24 Q 285 36, 335 22 T 415 26" stroke="var(--line-light)" stroke-width="1.2" />
           <path d="M 265 38 Q 315 48, 360 36 T 415 40" stroke="var(--line-light)" stroke-width="0.9" />
 
-          <!-- 下方層次起伏的海洋波紋線 -->
           <path d="M -15 256 Q 55 242, 125 258 T 265 254 T 415 260" stroke="var(--line-light)" stroke-width="1.1" />
           <path d="M -15 270 Q 75 284, 155 268 T 305 272 T 415 266" stroke="var(--line-secondary)" stroke-width="1.35" />
           <path d="M -15 283 Q 45 271, 115 285 T 250 281 T 415 286" stroke="var(--line-primary)" stroke-width="1.5" />
@@ -329,14 +336,14 @@
         <div class="quote-author" id="quoteAuthor"></div>
       </div>
     </div>
-  </main>
+  </div>
 
-  <!-- 新增視窗 -->
-  <div class="modal-backdrop" id="addModal">
+  <!-- 新增 / 編輯共用視窗 -->
+  <div class="modal-backdrop" id="formModal">
     <div class="modal">
       <div class="modal-header">
-        <h3 class="modal-title">收藏新小語</h3>
-        <button class="icon-btn" onclick="closeModals()">✕</button>
+        <h3 class="modal-title" id="formTitle">收藏新小語</h3>
+        <button class="icon-btn" onclick="closeFormModal()">✕</button>
       </div>
       <textarea id="inputText" placeholder="寫下想留給自己的句子..."></textarea>
       <input type="text" id="inputAuthor" placeholder="出處或備註（選填）" />
@@ -370,6 +377,7 @@
 
     let quotes = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultQuotes;
     let currentId = null;
+    let editingId = null; // 記錄目前正在修改哪一則語錄，null 代表新增模式
 
     if (localStorage.getItem(THEME_KEY) === 'dark') document.body.classList.add('dark');
 
@@ -408,27 +416,73 @@
 
     function closeModals() {
       document.querySelectorAll('.modal-backdrop').forEach(el => el.classList.remove('open'));
+      editingId = null;
+    }
+
+    function closeFormModal() {
+      document.getElementById('formModal').classList.remove('open');
+      // 如果是從語錄庫點編輯進來的，關閉編輯視窗後回到語錄庫
+      if (editingId !== null) {
+        editingId = null;
+        renderLibrary();
+        document.getElementById('libModal').classList.add('open');
+      }
     }
 
     document.querySelectorAll('.modal-backdrop').forEach(el => {
-      el.addEventListener('click', e => { if (e.target === el) closeModals(); });
+      el.addEventListener('click', e => {
+        if (e.target === el) {
+          if (el.id === 'formModal') closeFormModal();
+          else closeModals();
+        }
+      });
     });
 
+    // 開啟「新增」模式
     document.getElementById('openAddBtn').addEventListener('click', () => {
+      editingId = null;
+      document.getElementById('formTitle').textContent = '收藏新小語';
+      document.getElementById('saveQuoteBtn').textContent = '儲存小語';
       document.getElementById('inputText').value = '';
       document.getElementById('inputAuthor').value = '';
-      document.getElementById('addModal').classList.add('open');
+      document.getElementById('formModal').classList.add('open');
     });
 
+    // 開啟「修改」模式
+    function openEditModal(q) {
+      editingId = q.id;
+      document.getElementById('formTitle').textContent = '修改小語';
+      document.getElementById('saveQuoteBtn').textContent = '儲存修改';
+      document.getElementById('inputText').value = q.text;
+      document.getElementById('inputAuthor').value = q.author || '';
+      document.getElementById('libModal').classList.remove('open');
+      document.getElementById('formModal').classList.add('open');
+    }
+
+    // 儲存（同時支援新增與修改）
     document.getElementById('saveQuoteBtn').addEventListener('click', () => {
       const text = document.getElementById('inputText').value.trim();
       const author = document.getElementById('inputAuthor').value.trim();
       if (!text) return;
-      const newItem = { id: Date.now(), text, author };
-      quotes.unshift(newItem);
-      saveToStorage();
-      renderQuote(newItem);
-      closeModals();
+
+      if (editingId !== null) {
+        const idx = quotes.findIndex(item => item.id === editingId);
+        if (idx !== -1) {
+          quotes[idx] = { ...quotes[idx], text, author };
+          saveToStorage();
+          if (currentId === editingId) renderQuote(quotes[idx]);
+        }
+        editingId = null;
+        document.getElementById('formModal').classList.remove('open');
+        renderLibrary();
+        document.getElementById('libModal').classList.add('open');
+      } else {
+        const newItem = { id: Date.now(), text, author };
+        quotes.unshift(newItem);
+        saveToStorage();
+        renderQuote(newItem);
+        closeModals();
+      }
     });
 
     function renderLibrary() {
@@ -443,11 +497,19 @@
             <p class="quote-item-text">${q.text.replace(/</g, '&lt;')}</p>
             ${q.author ? `<div class="quote-item-sub">— ${q.author.replace(/</g, '&lt;')}</div>` : ''}
           </div>
-          <button class="del-btn" aria-label="刪除">×</button>
+          <div class="item-actions">
+            <button class="item-btn edit-btn" aria-label="修改">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="item-btn del-btn" aria-label="刪除" style="font-size: 18px; line-height: 1;">×</button>
+          </div>
         `;
         item.querySelector('.quote-item-body').addEventListener('click', () => {
           renderQuote(q);
           closeModals();
+        });
+        item.querySelector('.edit-btn').addEventListener('click', () => {
+          openEditModal(q);
         });
         item.querySelector('.del-btn').addEventListener('click', () => {
           quotes = quotes.filter(x => x.id !== q.id);
