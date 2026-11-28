@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="拾語" />
+  <title>拾語</title>
+  <style>
+    @font-face {
+      font-family: 'jf-openhuninn';
+      src: url('https://cdn.jsdelivr.net/gh/justfont/open-huninn-font@master/font/jf-openhuninn-2.0.woff2') format('woff2'),
+           url('https://cdn.jsdelivr.net/gh/justfont/open-huninn-font@master/font/jf-openhuninn-2.0.ttf') format('truetype');
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #f7f3eb;
+      --card: #ffffff;
+      --text: #38332e;
+      --sub: rgba(56, 51, 46, 0.5);
+      --border: rgba(56, 51, 46, 0.08);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    body.dark {
+      --bg: #1c1c1e;
+      --card: #28282b;
+      --text: #ebe6de;
+      --sub: rgba(235, 230, 222, 0.5);
+      --border: rgba(255, 255, 255, 0.08);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'jf-openhuninn', 'Hiragino Maru Gothic ProN', 'PingFang TC', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+      transition: background 0.3s ease, color 0.3s ease;
+      user-select: none;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 4px;
+    }
+
+    .brand {
+      font-size: 17px;
+      color: var(--sub);
+      letter-spacing: 0.1em;
+    }
+
+    .actions {
+      display: flex;
+      gap: 18px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--sub);
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:active { opacity: 0.5; }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 40px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 52px 32px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease, background 0.3s ease;
+    }
+
+    .card:active { transform: scale(0.985); }
+    .card.fading { opacity: 0; }
+
+    .quote-text {
+      font-size: 23px;
+      line-height: 1.85;
+      letter-spacing: 0.04em;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    .quote-author {
+      margin-top: 24px;
+      font-size: 14px;
+      color: var(--sub);
+    }
+
+    /* 彈窗樣式 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 82dvh;
+      background: var(--card);
+      border-radius: 24px 24px 0 0;
+      padding: 24px 24px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title { font-size: 17px; margin: 0; }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    textarea { min-height: 120px; resize: none; line-height: 1.6; }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--card);
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .quote-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .quote-item {
+      background: var(--bg);
+      padding: 14px 16px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .quote-item-body { flex: 1; cursor: pointer; }
+    .quote-item-text { font-size: 15px; line-height: 1.6; margin: 0; }
+    .quote-item-sub { font-size: 12px; color: var(--sub); margin-top: 6px; }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--sub);
+      font-size: 18px;
+      padding: 0 4px;
+      cursor: pointer;
+    }
+
+    .backup-bar {
+      display: flex;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">拾語</span>
+    <div class="actions">
+      <button class="icon-btn" id="openAddBtn" aria-label="新增小語">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="icon-btn" id="openLibBtn" aria-label="語錄庫">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </button>
+      <button class="icon-btn" id="themeBtn" aria-label="切換深淺模式">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card" id="quoteCard">
+      <p class="quote-text" id="quoteText"></p>
+      <div class="quote-author" id="quoteAuthor"></div>
+    </div>
+  </main>
+
+  <!-- 新增視窗 -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">收藏新小語</h3>
+        <button class="icon-btn" onclick="closeModals()">✕</button>
+      </div>
+      <textarea id="inputText" placeholder="寫下想留給自己的句子..."></textarea>
+      <input type="text" id="inputAuthor" placeholder="出處或備註（選填）" />
+      <button class="btn-primary" id="saveQuoteBtn">儲存小語</button>
+    </div>
+  </div>
+
+  <!-- 語錄庫視窗 -->
+  <div class="modal-backdrop" id="libModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="libTitle">我的語錄庫</h3>
+        <button class="icon-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div class="quote-list" id="quoteList"></div>
+      <div class="backup-bar">
+        <button class="btn-secondary" style="flex:1" id="exportBtn">複製備份代碼</button>
+        <button class="btn-secondary" style="flex:1" id="importBtn">匯入備份</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'shiyu_quotes_v1';
+    const THEME_KEY = 'shiyu_theme_v1';
+    const defaultQuotes = [
+      { id: 1, text: '慢一點沒關係，只要你還在往前走。', author: '拾語' },
+      { id: 2, text: '把時間花在讓自己平靜的事物上。', author: '日常隨筆' },
+      { id: 3, text: '不必成為誰的光，先照亮自己眼前的路就很好。', author: '拾語' }
+    ];
+
+    let quotes = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultQuotes;
+    let currentId = null;
+
+    if (localStorage.getItem(THEME_KEY) === 'dark') document.body.classList.add('dark');
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(quotes));
+    }
+
+    function renderQuote(q) {
+      if (!q) return;
+      currentId = q.id;
+      document.getElementById('quoteText').textContent = q.text;
+      const authorEl = document.getElementById('quoteAuthor');
+      authorEl.textContent = q.author ? `— ${q.author}` : '';
+      authorEl.style.display = q.author ? 'block' : 'none';
+    }
+
+    function pickRandom() {
+      if (quotes.length === 0) return;
+      if (quotes.length === 1) { renderQuote(quotes[0]); return; }
+      const card = document.getElementById('quoteCard');
+      card.classList.add('fading');
+      setTimeout(() => {
+        const pool = quotes.filter(q => q.id !== currentId);
+        const next = pool[Math.floor(Math.random() * pool.length)];
+        renderQuote(next);
+        card.classList.remove('fading');
+      }, 200);
+    }
+
+    document.getElementById('quoteCard').addEventListener('click', pickRandom);
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, document.body.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    function closeModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(el => el.classList.remove('open'));
+    }
+
+    document.querySelectorAll('.modal-backdrop').forEach(el => {
+      el.addEventListener('click', e => { if (e.target === el) closeModals(); });
+    });
+
+    document.getElementById('openAddBtn').addEventListener('click', () => {
+      document.getElementById('inputText').value = '';
+      document.getElementById('inputAuthor').value = '';
+      document.getElementById('addModal').classList.add('open');
+    });
+
+    document.getElementById('saveQuoteBtn').addEventListener('click', () => {
+      const text = document.getElementById('inputText').value.trim();
+      const author = document.getElementById('inputAuthor').value.trim();
+      if (!text) return;
+      const newItem = { id: Date.now(), text, author };
+      quotes.unshift(newItem);
+      saveToStorage();
+      renderQuote(newItem);
+      closeModals();
+    });
+
+    function renderLibrary() {
+      document.getElementById('libTitle').textContent = `我的語錄庫 (${quotes.length})`;
+      const list = document.getElementById('quoteList');
+      list.innerHTML = '';
+      quotes.forEach(q => {
+        const item = document.createElement('div');
+        item.className = 'quote-item';
+        item.innerHTML = `
+          <div class="quote-item-body">
+            <p class="quote-item-text">${q.text.replace(/</g, '&lt;')}</p>
+            ${q.author ? `<div class="quote-item-sub">— ${q.author.replace(/</g, '&lt;')}</div>` : ''}
+          </div>
+          <button class="del-btn" aria-label="刪除">×</button>
+        `;
+        item.querySelector('.quote-item-body').addEventListener('click', () => {
+          renderQuote(q);
+          closeModals();
+        });
+        item.querySelector('.del-btn').addEventListener('click', () => {
+          quotes = quotes.filter(x => x.id !== q.id);
+          saveToStorage();
+          if (currentId === q.id) renderQuote(quotes[0] || { text: '點右上角 ＋ 收藏第一句小語', author: '' });
+          renderLibrary();
+        });
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById('openLibBtn').addEventListener('click', () => {
+      renderLibrary();
+      document.getElementById('libModal').classList.add('open');
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', async () => {
+      const json = JSON.stringify(quotes);
+      try {
+        await navigator.clipboard.writeText(json);
+        alert('已複製備份代碼！可貼到備忘錄保存。');
+      } catch {
+        prompt('請全選複製以下備份代碼：', json);
+      }
+    });
+
+    document.getElementById('importBtn').addEventListener('click', () => {
+      const raw = prompt('請貼上先前複製的備份代碼：');
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          quotes = parsed;
+          saveToStorage();
+          renderQuote(quotes[0]);
+          renderLibrary();
+          alert('匯入成功！');
+        }
+      } catch {
+        alert('格式不正確，請確認貼上完整的備份代碼。');
+      }
+    });
+
+    // 初始化顯示
+    renderQuote(quotes[Math.floor(Math.random() * quotes.length)]);
+  </script>
+</body>
+</html>
