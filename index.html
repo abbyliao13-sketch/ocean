@@ -69,17 +69,17 @@
       justify-content: center;
       align-items: center;
       padding: calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 20px);
-      transition: background 0.35s ease, color 0.35s ease;
+      transition: background 0.4s cubic-bezier(0.25, 1, 0.5, 1), color 0.4s cubic-bezier(0.25, 1, 0.5, 1);
       user-select: none;
     }
 
-    /* 將標題功能列與卡片包在同一個置中容器，緊湊度大升級 */
+    /* 將標題功能列與卡片包在同一個置中容器 */
     .stage {
       width: 100%;
       max-width: 420px;
       display: flex;
       flex-direction: column;
-      gap: 16px; /* 縮小卡片與功能列的距離 */
+      gap: 16px;
     }
 
     header {
@@ -113,6 +113,7 @@
 
     .icon-btn:active { opacity: 0.5; }
 
+    /* 改良卡片按壓反饋 */
     .card {
       position: relative;
       overflow: hidden;
@@ -124,11 +125,19 @@
       background: var(--card-base);
       border: 1px solid var(--card-border);
       border-radius: 26px;
-      padding: 46px 26px 54px; /* 增加內部橫向可用空間，寬度變大、減少邊緣留白擠壓 */
+      padding: 46px 32px 54px; /* 增加內部左右寬度 */
       box-shadow: var(--shadow);
-      text-align: center;
       cursor: pointer;
-      transition: opacity 0.22s ease, transform 0.15s ease, background 0.35s ease;
+      transform: scale(1);
+      transition: 
+        transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
+        background 0.4s cubic-bezier(0.25, 1, 0.5, 1), 
+        box-shadow 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .card:active { 
+      transform: scale(0.985); 
+      transition: transform 0.1s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     /* 水彩紙紋理與海洋線條圖層 */
@@ -141,42 +150,55 @@
       z-index: 0;
     }
 
-    .card:active { transform: scale(0.985); }
-    .card.fading .quote-content { opacity: 0; }
-
+    /* 文字內容層：整體居中，但內部字體和段落一律靠左，營造書摘質感 */
     .quote-content {
       position: relative;
       z-index: 1;
-      transition: opacity 0.2s ease;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      width: 100%;
+      align-items: flex-start; /* 整體文字塊靠左對齊，不再強制居中 */
+      width: fit-content;      /* 讓文字塊縮小至內容寬度，以便在卡片中整體置中 */
+      margin: 0 auto;          /* 完美居中整個文字區塊 */
+      opacity: 1;
+      transform: translateY(0);
+      transition: 
+        opacity 0.26s cubic-bezier(0.25, 1, 0.5, 1), 
+        transform 0.26s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
-    /* 預設 20.5px，會根據字數自動微縮，保留換行節奏，防止被迫擠出多餘換行 */
+    /* 隱藏中（點擊切換時） */
+    .card.fading .quote-content { 
+      opacity: 0;
+      transform: translateY(3px);
+    }
+
     .quote-text {
-      font-size: 20.5px;
+      font-size: 20px;
       line-height: 1.8;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       white-space: pre-wrap;
       margin: 0;
-      word-break: break-all;
+      text-align: left; /* 書摘靠左對齊 */
+      word-break: normal; /* 拒絕隨機切斷字詞，保持中文完整性 */
     }
 
-    /* 自動微縮字體的類別 */
+    /* 智慧型動態字體尺寸 */
     .quote-text.long {
       font-size: 19px;
     }
     .quote-text.extra-long {
-      font-size: 18px;
+      font-size: 17.5px;
     }
 
     .quote-author {
-      margin-top: 20px; /* 縮小與內文的間距 */
+      align-self: flex-end; /* 作者在文字區塊中右對齊，符合閱讀習慣 */
+      margin-top: 22px;
       font-size: 13.5px;
       color: var(--sub);
       letter-spacing: 0.04em;
+      text-align: right;
+      width: 100%;
     }
 
     /* 彈窗樣式 */
@@ -400,22 +422,44 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(quotes));
     }
 
+    // 智慧型斷句轉換算法（偵測全形標點 ，；。 等自動折行，同時尊重既有換行符）
+    function formatAutoBreaks(text) {
+      if (text.includes('\n')) return text; // 若使用者已有手動按 Enter，完全尊重其排版，不再自動干涉
+      
+      // 將標點轉換為帶有換行符的版本
+      let formatted = text
+        .replace(/，/g, '，\n')
+        .replace(/；/g, '；\n')
+        .replace(/。/g, '。\n')
+        .replace(/\n+/g, '\n') // 防止多個標點連續時產生多餘空行
+        .trim();
+
+      // 去掉最後一個多餘的換行
+      if (formatted.endsWith('\n')) {
+        formatted = formatted.slice(0, -1);
+      }
+      return formatted;
+    }
+
     function renderQuote(q) {
       if (!q) return;
       currentId = q.id;
       
       const quoteTextEl = document.getElementById('quoteText');
-      quoteTextEl.textContent = q.text;
+      
+      // 套用自動斷句
+      const formattedText = formatAutoBreaks(q.text);
+      quoteTextEl.textContent = formattedText;
 
-      // 智慧字體調整：依每行最長字數或整體長度動態調整字體，避免尷尬擠壓
-      const lines = q.text.split('\n');
+      // 智慧字體調整
+      const lines = formattedText.split('\n');
       const maxLineLength = Math.max(...lines.map(line => line.length));
-      const totalLength = q.text.length;
+      const totalLength = formattedText.length;
 
       quoteTextEl.className = 'quote-text'; // 復原預設
-      if (maxLineLength > 16 || totalLength > 46) {
-        quoteTextEl.classList.add('extra-long'); // 使用 18px
-      } else if (maxLineLength > 12 || totalLength > 34) {
+      if (maxLineLength > 16 || totalLength > 48) {
+        quoteTextEl.classList.add('extra-long'); // 使用 17.5px
+      } else if (maxLineLength > 12 || totalLength > 36) {
         quoteTextEl.classList.add('long'); // 使用 19px
       }
 
@@ -424,17 +468,21 @@
       authorEl.style.display = q.author ? 'block' : 'none';
     }
 
+    // 基於物理微彈簧（微縮放）與原地淡入淡出的滑順切換機制
     function pickRandom() {
       if (quotes.length === 0) return;
       if (quotes.length === 1) { renderQuote(quotes[0]); return; }
       const card = document.getElementById('quoteCard');
+      
       card.classList.add('fading');
+      
       setTimeout(() => {
         const pool = quotes.filter(q => q.id !== currentId);
         const next = pool[Math.floor(Math.random() * pool.length)];
         renderQuote(next);
+        
         card.classList.remove('fading');
-      }, 200);
+      }, 130); 
     }
 
     document.getElementById('quoteCard').addEventListener('click', pickRandom);
@@ -488,7 +536,7 @@
       document.getElementById('formModal').classList.add('open');
     }
 
-    // 儲存（同時支援新增與修改）
+    // 儲存
     document.getElementById('saveQuoteBtn').addEventListener('click', () => {
       const text = document.getElementById('inputText').value.trim();
       const author = document.getElementById('inputAuthor').value.trim();
